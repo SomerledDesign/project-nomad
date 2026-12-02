@@ -11,6 +11,7 @@ import { test } from '@japa/runner'
 import { ZIMExtractionService } from '../../app/services/zim_extraction_service.js'
 
 const ZIM = fileURLToPath(new URL('../../../install/wikipedia_en_100_mini_2026-01.zim', import.meta.url))
+// The mini Wikipedia ZIM holds no PDFs, so the PDF page reader is never called
 const BATCH = 7
 
 function articlePaths(chunks: { articlePath: string }[]) {
@@ -18,7 +19,7 @@ function articlePaths(chunks: { articlePath: string }[]) {
 }
 
 test('chained seek batches cover the archive exactly once', async () => {
-  const service = new ZIMExtractionService()
+  const service = new ZIMExtractionService(async () => [])
   const whole = await service.extractZIMContent(ZIM)
 
   const batched: string[] = []
@@ -37,7 +38,7 @@ test('chained seek batches cover the archive exactly once', async () => {
 }).timeout(60000)
 
 test('a legacy job without a cursor hands off the same cursor the seek path would', async () => {
-  const service = new ZIMExtractionService()
+  const service = new ZIMExtractionService(async () => [])
   const first = await service.extractZIMContent(ZIM, { batchSize: BATCH })
   const seek = await service.extractZIMContent(ZIM, {
     startOffset: BATCH,
